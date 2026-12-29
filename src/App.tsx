@@ -144,7 +144,13 @@ export const App: React.FC = () => {
   const [muted, setMuted] = useState(false);
   const [autoTrust, setAutoTrust] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [dismissRotateHint, setDismissRotateHint] = useState(false);
+  const [isPortraitPhone, setIsPortraitPhone] = useState<boolean>(
+    () =>
+      typeof window !== 'undefined' &&
+      window.innerWidth <= 900 &&
+      window.innerHeight > window.innerWidth
+  );
+  const [wantLandscape, setWantLandscape] = useState(false);
   const [turnSeconds, setTurnSeconds] = useState(15);
   const [vfxBanner, setVfxBanner] = useState<{ text: string; id: number } | null>(
     null
@@ -226,12 +232,58 @@ export const App: React.FC = () => {
     return () => clearInterval(id);
   }, [state.phase, state.currentSeat, state.pendingReaction, state.pendingHaidi, state.pendingLiang]);
 
-  // Sync fullscreen status
+  // Track mobile portrait orientation & sync fullscreen status
   useEffect(() => {
+    const checkPortrait = () => {
+      setIsPortraitPhone(
+        window.innerWidth <= 900 && window.innerHeight > window.innerWidth
+      );
+    };
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    window.addEventListener('resize', checkPortrait);
+    window.addEventListener('orientationchange', checkPortrait);
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => {
+      window.removeEventListener('resize', checkPortrait);
+      window.removeEventListener('orientationchange', checkPortrait);
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
   }, []);
+
+  const isTableActive =
+    (isMultiplayer && client.room?.status === 'playing') ||
+    (!isMultiplayer && soloState.phase !== 'lobby');
+
+  // Auto-enter virtual landscape when starting a match on a portrait phone
+  const prevTableActiveRef = useRef(false);
+  useEffect(() => {
+    if (isTableActive && !prevTableActiveRef.current && isPortraitPhone) {
+      setWantLandscape(true);
+    } else if (!isTableActive && prevTableActiveRef.current) {
+      setWantLandscape(false);
+    }
+    prevTableActiveRef.current = isTableActive;
+  }, [isTableActive, isPortraitPhone]);
+
+  const effectiveForceLandscape = isPortraitPhone && wantLandscape;
+
+  const handleToggleLandscape = () => {
+    const next = !wantLandscape;
+    setWantLandscape(next);
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (o: string) => Promise<void>;
+      unlock?: () => void;
+    };
+    if (next && orientation?.lock) {
+      orientation.lock('landscape').catch(() => {});
+    } else if (!next && orientation?.unlock) {
+      try {
+        orientation.unlock();
+      } catch {
+        // ignore
+      }
+    }
+  };
 
   const handleToggleFullscreen = async () => {
     try {
@@ -247,7 +299,10 @@ export const App: React.FC = () => {
         await document.exitFullscreen();
       }
     } catch {
-      // iOS Safari or restricted webview does not support requestFullscreen
+      // iOS Safari / WeChat fallback: toggle CSS landscape directly
+      if (isPortraitPhone) {
+        setWantLandscape((v) => !v);
+      }
     }
   };
 
@@ -622,6 +677,8 @@ export const App: React.FC = () => {
           onEditRules={() => setCreateRoomConfigModal('edit_room')}
           onSendChat={(text) => handleSendChat(text)}
           onLeave={handleBackToHall}
+          forceLandscape={effectiveForceLandscape}
+          onToggleLandscape={isPortraitPhone ? handleToggleLandscape : undefined}
         />
         {createRoomConfigModal === 'edit_room' && (
           <LobbyModal
@@ -665,6 +722,8 @@ export const App: React.FC = () => {
             });
           }}
           onOpenRules={() => setShowRules(true)}
+          forceLandscape={effectiveForceLandscape}
+          onToggleLandscape={isPortraitPhone ? handleToggleLandscape : undefined}
         />
 
         {createRoomConfigModal === 'create' && (
@@ -980,7 +1039,11 @@ export const App: React.FC = () => {
     : null;
 
   return (
-    <div className="table-viewport">
+    <div
+      className={`table-viewport ${
+        effectiveForceLandscape ? 'force-landscape' : ''
+      }`}
+    >
       {/* Top Bar */}
       <header className="top-bar">
         <div className="top-bar__left">
@@ -1019,6 +1082,17 @@ export const App: React.FC = () => {
           >
             {muted ? '静音' : '音效'}
           </button>
+          {isPortraitPhone && (
+            <button
+              type="button"
+              className={`top-btn ${
+                effectiveForceLandscape ? 'top-btn--active' : ''
+              }`}
+              onClick={handleToggleLandscape}
+            >
+              {effectiveForceLandscape ? '⇄ 切竖屏' : '⇄ 切横屏'}
+            </button>
+          )}
           <button
             type="button"
             className={`top-btn ${isFullscreen ? 'top-btn--active' : ''}`}
@@ -1425,6 +1499,7 @@ export const App: React.FC = () => {
                   onClick={() => handleTileClick(t.id)}
                   onDoubleClick={() => dispatchDiscard(t.id)}
                   onSwipeUp={() => dispatchDiscard(t.id)}
+                  swipeAxis={effectiveForceLandscape ? 'left' : 'up'}
                   onMouseEnter={() => setHoveredTileId(t.id)}
                   onMouseLeave={() => setHoveredTileId(null)}
                 />
@@ -1442,6 +1517,7 @@ export const App: React.FC = () => {
                     onClick={() => handleTileClick(drawnTile.id)}
                     onDoubleClick={() => dispatchDiscard(drawnTile.id)}
                     onSwipeUp={() => dispatchDiscard(drawnTile.id)}
+                    swipeAxis={effectiveForceLandscape ? 'left' : 'up'}
                     onMouseEnter={() => setHoveredTileId(drawnTile.id)}
                     onMouseLeave={() => setHoveredTileId(null)}
                   />
@@ -1518,26 +1594,6 @@ export const App: React.FC = () => {
             </div>
           )}
       </main>
-
-      {/* Mobile Portrait Rotate-to-Landscape Prompt */}
-      {!dismissRotateHint && (
-        <div className="rotate-hint-overlay">
-          <div className="rotate-hint-card">
-            <div className="rotate-phone-icon" aria-hidden="true">📱</div>
-            <h3>请横屏游玩体验最佳</h3>
-            <p>
-              旋转手机至横屏（或点顶栏「全屏」），即可畅享腾讯欢乐麻将同款 3D 牌桌与上滑出牌
-            </p>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setDismissRotateHint(true)}
-            >
-              先竖屏查看
-            </button>
-          </div>
-        </div>
-      )}
 
       {state.phase === 'round_end' && (
         <SettlementModal

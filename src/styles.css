@@ -534,6 +534,12 @@ body,
   -webkit-text-fill-color: transparent;
 }
 
+.hall-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .hall-pill-btn {
   padding: 7px 16px;
   border-radius: 999px;
@@ -2928,67 +2934,162 @@ body,
   color: #fef08a;
 }
 
-/* ==================== PORTRAIT ROTATE-TO-LANDSCAPE PROMPT ==================== */
-.rotate-hint-overlay {
+/* ==================== VIRTUAL CSS 90° LANDSCAPE MODE (iOS / WeChat / Portrait-Locked Phones) ==================== */
+.force-landscape {
+  position: fixed !important;
+  top: 0 !important;
+  left: 100vw !important;
+  width: 100vh !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  transform: rotate(90deg);
+  transform-origin: top left;
+  z-index: 30;
+}
+
+.table-viewport.force-landscape .top-bar {
+  height: 34px;
+  padding: 0 12px;
+}
+.table-viewport.force-landscape .top-title {
   display: none;
 }
-
-@media (max-width: 760px) and (orientation: portrait) {
-  .rotate-hint-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(3, 18, 13, 0.92);
-    backdrop-filter: blur(8px);
-  }
-
-  .rotate-hint-card {
-    max-width: 300px;
-    padding: 24px 20px;
-    border-radius: 20px;
-    background: linear-gradient(180deg, #0d3b2b 0%, #062018 100%);
-    border: 1.5px solid var(--gold-border);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
-  }
-
-  .rotate-phone-icon {
-    font-size: 46px;
-    animation: rotatePhoneHint 2.2s ease-in-out infinite;
-  }
-
-  .rotate-hint-card h3 {
-    font-size: 18px;
-    color: var(--gold-soft);
-  }
-
-  .rotate-hint-card p {
-    font-size: 13px;
-    line-height: 1.55;
-    color: #cbd5e1;
-  }
+.table-viewport.force-landscape .top-pill {
+  font-size: 10px;
+  padding: 1px 6px;
 }
-
-@keyframes rotatePhoneHint {
-  0%,
-  20% {
-    transform: rotate(0deg);
-  }
-  50%,
-  80% {
-    transform: rotate(-90deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
+.table-viewport.force-landscape .top-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+.table-viewport.force-landscape .mahjong-table {
+  border-width: 5px;
+}
+.table-viewport.force-landscape .table-felt-frame {
+  inset: 5px;
+  border-radius: 14px;
+}
+.table-viewport.force-landscape .table-laizi-widget {
+  top: 6px;
+  left: 8px;
+  transform: scale(0.74);
+  transform-origin: top left;
+}
+.table-viewport.force-landscape .seat-area--top {
+  top: 4px;
+  transform: translateX(-50%) scale(0.74);
+  transform-origin: top center;
+}
+.table-viewport.force-landscape .seat-area--left {
+  left: 6px;
+  top: 45%;
+  transform: translateY(-50%) scale(0.68);
+  transform-origin: left center;
+}
+.table-viewport.force-landscape .seat-area--right {
+  right: 6px;
+  top: 45%;
+  transform: translateY(-50%) scale(0.68);
+  transform-origin: right center;
+}
+.table-viewport.force-landscape .table-arena {
+  top: 44%;
+  transform: scale(0.5);
+}
+.table-viewport.force-landscape .table-perspective-mat {
+  top: 44%;
+  transform: translate(-50%, -50%) perspective(920px) rotateX(18deg) scale(0.5);
+}
+.table-viewport.force-landscape .bottom-avatar-anchor {
+  left: 8px;
+  bottom: 5px;
+  transform: scale(0.76);
+  transform-origin: bottom left;
+}
+.table-viewport.force-landscape .seat-area--bottom {
+  left: 140px;
+  right: 52px;
+  bottom: 4px;
+}
+.table-viewport.force-landscape .human-hand {
+  min-height: 54px;
+  gap: 2px;
+  padding: 2px 4px;
+}
+.table-viewport.force-landscape .human-hand-stage {
+  gap: 8px;
+}
+.table-viewport.force-landscape .drawn-tile-gap {
+  margin-left: 10px;
+}
+.table-viewport.force-landscape .mj-tile--lg {
+  width: 36px;
+  height: 50px;
+  border-radius: 5px;
+}
+.table-viewport.force-landscape .mj-tile--sm {
+  width: 25px;
+  height: 35px;
+  border-radius: 4px;
+}
+.table-viewport.force-landscape .mj-tile--selected {
+  transform: translateY(-10px) !important;
+}
+.table-viewport.force-landscape .ting-bar--floating {
+  left: 142px;
+  bottom: 60px;
+  transform: scale(0.8);
+  transform-origin: bottom left;
+}
+.table-viewport.force-landscape .action-bar-wrap--floating {
+  right: 56px;
+  bottom: 60px;
+}
+.table-viewport.force-landscape .act-btn {
+  min-width: 56px;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.table-viewport.force-landscape .chat-fab-wrap {
+  right: 8px;
+  bottom: 8px;
+}
+.table-viewport.force-landscape .chat-fab {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+.table-viewport.force-landscape .vfx-text {
+  font-size: 38px;
+}
+.table-viewport.force-landscape .vfx-stage--hu .vfx-text {
+  font-size: 44px;
+}
+.table-viewport.force-landscape .lobby-card,
+.table-viewport.force-landscape .settlement-card,
+.table-viewport.force-landscape .rules-card {
+  max-height: 92%;
+  padding: 12px 16px;
+}
+.hall-viewport.force-landscape .hall-grid {
+  grid-template-columns: 1.2fr 1fr;
+}
+.hall-viewport.force-landscape .hall-stage {
+  padding: 10px 18px;
+}
+.hall-viewport.force-landscape .quick-card,
+.hall-viewport.force-landscape .friend-card {
+  min-height: 76px;
+  padding: 12px;
+}
+.waiting-viewport.force-landscape .waiting-seats-grid--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.waiting-viewport.force-landscape .wait-seat-card {
+  min-height: 136px;
+  padding: 10px 8px;
 }
 
 /* ==================== RESPONSIVE: TABLET & LAPTOP ==================== */

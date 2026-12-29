@@ -18,6 +18,7 @@ interface MahjongTileProps {
   onClick?: () => void;
   onDoubleClick?: () => void;
   onSwipeUp?: () => void;
+  swipeAxis?: 'up' | 'left';
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }
@@ -394,10 +395,11 @@ export const MahjongTile: React.FC<MahjongTileProps> = ({
   onClick,
   onDoubleClick,
   onSwipeUp,
+  swipeAxis = 'up',
   onMouseEnter,
   onMouseLeave,
 }) => {
-  const touchStartY = React.useRef<number | null>(null);
+  const touchStartPos = React.useRef<{ x: number; y: number } | null>(null);
   const interactive = Boolean(onClick && !disabled);
   const isSideways = orientation === 'left' || orientation === 'right';
   const classes = [
@@ -419,15 +421,19 @@ export const MahjongTile: React.FC<MahjongTileProps> = ({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!interactive || !onSwipeUp) return;
-    touchStartY.current = e.touches[0]?.clientY ?? null;
+    const t = e.touches[0];
+    if (t) touchStartPos.current = { x: t.clientX, y: t.clientY };
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!interactive || !onSwipeUp || touchStartY.current === null) return;
-    const endY = e.changedTouches[0]?.clientY;
-    const startY = touchStartY.current;
-    touchStartY.current = null;
-    if (endY !== undefined && startY - endY > 28) {
+    if (!interactive || !onSwipeUp || !touchStartPos.current) return;
+    const t = e.changedTouches[0];
+    const start = touchStartPos.current;
+    touchStartPos.current = null;
+    if (!t) return;
+    const delta =
+      swipeAxis === 'left' ? start.x - t.clientX : start.y - t.clientY;
+    if (delta > 28) {
       e.preventDefault();
       onSwipeUp();
     }

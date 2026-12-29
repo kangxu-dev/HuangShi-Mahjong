@@ -15,6 +15,8 @@ interface WaitingRoomProps {
   onEditRules: () => void;
   onSendChat: (text: string) => void;
   onLeave: () => void;
+  forceLandscape?: boolean;
+  onToggleLandscape?: () => void;
 }
 
 const WAIT_CHATS = ['快来组队！', '还差人，先补人机开吧', '准备好了！', '今天必胡清一色'];
@@ -32,6 +34,8 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
   onEditRules,
   onSendChat,
   onLeave,
+  forceLandscape = false,
+  onToggleLandscape,
 }) => {
   const [copied, setCopied] = useState(false);
   const isHost = mySeat === room.hostSeat;
@@ -54,7 +58,7 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
   };
 
   return (
-    <div className="waiting-viewport">
+    <div className={`waiting-viewport ${forceLandscape ? 'force-landscape' : ''}`}>
       <header className="top-bar">
         <div className="top-bar__left">
           <button type="button" className="top-btn" onClick={onLeave}>
@@ -68,6 +72,15 @@ export const WaitingRoom: React.FC<WaitingRoomProps> = ({
           </span>
         </div>
         <div className="top-bar__right">
+          {onToggleLandscape && (
+            <button
+              type="button"
+              className="top-btn"
+              onClick={onToggleLandscape}
+            >
+              {forceLandscape ? '⇄ 切竖屏' : '⇄ 切横屏'}
+            </button>
+          )}
           {isHost && (
             <button type="button" className="top-btn" onClick={onEditRules}>
               修改规则

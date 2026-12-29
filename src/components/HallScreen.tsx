@@ -14,6 +14,8 @@ interface HallScreenProps {
   onOpenCreateRoom: () => void;
   onJoinRoom: (roomCode: string) => void;
   onOpenRules: () => void;
+  forceLandscape?: boolean;
+  onToggleLandscape?: () => void;
 }
 
 const QUICK_MODES: Array<{
@@ -88,6 +90,8 @@ export const HallScreen: React.FC<HallScreenProps> = ({
   onOpenCreateRoom,
   onJoinRoom,
   onOpenRules,
+  forceLandscape = false,
+  onToggleLandscape,
 }) => {
   const [joinCode, setJoinCode] = useState(initialRoomCode);
   const [showJoinModal, setShowJoinModal] = useState(Boolean(initialRoomCode));
@@ -101,7 +105,7 @@ export const HallScreen: React.FC<HallScreenProps> = ({
   };
 
   return (
-    <div className="hall-viewport">
+    <div className={`hall-viewport ${forceLandscape ? 'force-landscape' : ''}`}>
       {/* Ambient silk lanterns & floating golden dust */}
       <div className="hall-ambient" aria-hidden="true">
         <span className="hall-orb hall-orb--1" />
@@ -135,6 +139,15 @@ export const HallScreen: React.FC<HallScreenProps> = ({
         </div>
 
         <div className="hall-topbar__actions">
+          {onToggleLandscape && (
+            <button
+              type="button"
+              className="hall-pill-btn"
+              onClick={onToggleLandscape}
+            >
+              {forceLandscape ? '⇄ 切竖屏' : '⇄ 切横屏'}
+            </button>
+          )}
           <button type="button" className="hall-pill-btn" onClick={onOpenRules}>
             规则
           </button>
