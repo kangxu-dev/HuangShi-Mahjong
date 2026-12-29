@@ -1,0 +1,18 @@
+{
+  "name": "聚闲 · 黄石麻将",
+  "short_name": "黄石麻将",
+  "description": "聚闲黄石麻将（阳新/晃晃/无中发白）3D 好友联机版",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#051c14",
+  "theme_color": "#051c14",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
